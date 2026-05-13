@@ -111,6 +111,10 @@ class MyHelpFormatter(click.HelpFormatter):
         self.write(f"  * In-db diff:    {prog} <database_a> <table_a> <table_b> [OPTIONS]\n")
         self.write(f"  * Cross-db diff: {prog} <database_a> <table_a> <database_b> <table_b> [OPTIONS]\n")
         self.write(f"  * Using config:  {prog} --conf PATH [--run NAME] [OPTIONS]\n")
+        self.write("\nQuick examples:\n")
+        self.write(f"  * Preview row differences: {prog} DB_URL table_before table_after --limit 20\n")
+        self.write(f"  * Compare selected columns: {prog} DB_URL table_before table_after -k id -c status -c updated_at\n")
+        self.write(f"  * Print only stats:        {prog} DB_URL table_before table_after --stats\n")
 
 
 click.Context.formatter_class = MyHelpFormatter
@@ -130,7 +134,7 @@ click.Context.formatter_class = MyHelpFormatter
     "--columns",
     default=[],
     multiple=True,
-    help="Names of extra columns to compare."
+    help="Names of extra columns to compare. "
     "Can be used more than once in the same command. "
     "Accepts a name or a pattern like in SQL. Example: -c col% -c another_col",
     metavar="NAME",
@@ -158,7 +162,7 @@ click.Context.formatter_class = MyHelpFormatter
 @click.option(
     "--min-age",
     default=None,
-    help="Considers only rows older than specified. Useful for specifying replication lag."
+    help="Considers only rows older than specified. Useful for specifying replication lag. "
     "Example: --min-age=5min ignores rows from the last 5 minutes. "
     f"\nValid units: {UNITS_STR}",
     metavar="AGE",
@@ -534,7 +538,8 @@ def _data_diff(
 
     if database1 is None or database2 is None:
         logging.error(
-            f"Error: Databases not specified. Got {database1} and {database2}. Use --help for more information."
+            "Missing database or table arguments. Run `data-diff --help` to see usage examples, "
+            "or pass `--conf PATH` to use a saved configuration."
         )
         return
 
